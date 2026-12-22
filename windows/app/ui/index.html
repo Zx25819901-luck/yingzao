@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>映造 YingZao</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; margin: 0; background: #14161a; color: #e8eaf0; }
+  header { padding: 14px 20px; font-size: 20px; font-weight: 700; border-bottom: 1px solid #2a2e36; }
+  header small { color: #9aa3b2; font-weight: 400; font-size: 13px; margin-left: 8px; }
+  nav { display: flex; gap: 8px; padding: 10px 20px; border-bottom: 1px solid #2a2e36; }
+  nav button { background: #23262e; color: #e8eaf0; border: 1px solid #3a3f4a; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
+  nav button.active { background: #4f7cff; border-color: #4f7cff; }
+  main { padding: 18px 20px; }
+  .card { background: #1c1f26; border: 1px solid #2a2e36; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .muted { color: #9aa3b2; font-size: 13px; }
+  #status { padding: 0 20px 14px; color: #ffd479; font-size: 13px; min-height: 18px; }
+  button.action { background: #2c6e49; border: 1px solid #3f9e68; color: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>映造<small>YingZao — 本機運算剪輯修圖（Windows）</small></header>
+<nav>
+  <button data-tab="editor" class="active">剪輯</button>
+  <button data-tab="photo">修圖美顏</button>
+  <button data-tab="ai">AI 工具</button>
+  <button data-tab="library">專案庫</button>
+</nav>
+<div id="status">正在連接 sidecar…</div>
+<main id="content"></main>
+
+<script>
+"use strict";
+// All heavy work happens in the Python sidecar over localhost HTTP
+// (X-YingZao-Token auth). This page is a thin shell mirroring the iOS tabs.
+let sidecar = null;
+
+async function api(path, body) {
+  const res = await fetch(`http://127.0.0.1:${sidecar.port}${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { "X-YingZao-Token": sidecar.token, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function setStatus(msg) { document.getElementById("status").textContent = msg || ""; }
+
+const views = {
+  async editor(el) {
+    el.innerHTML = "";
+    const card = document.createElement("div"); card.className = "card";
+    card.innerHTML = "<h3>剪輯</h3><p class='muted'>專案與時間軸由 sidecar 的 ProjectStore 管理（與 iOS 共用同一份 JSON schema）。在此建立專案後可用 API 匯入素材、去靜音、產生字幕與匯出。</p>";
+    const btn = document.createElement("button"); btn.className = "action"; btn.textContent = "建立新專案";
+    btn.onclick = async () => {
+      try {
+        const r = await api("/projects", { action: "create", title: "未命名專案", aspect: "9:16" });
+        setStatus("專案已建立：" + (r.project ? r.project.id : JSON.stringify(r).slice(0, 80)));
+      } catch (e) { setStatus("建立失敗：" + e.message); }
+    };
+    card.appendChild(btn); el.appendChild(card);
+  },
+  async photo(el) {
+    el.innerHTML = "<div class='card'><h3>修圖美顏</h3><p class='muted'>濾鏡鏈與 liquify 形變在 sidecar 內以 numpy 實作（photo.py），參數與 iOS 版共用同一份專案格式。完整滑桿介面於下一期接上。</p></div>";
+  },
+  async ai(el) {
+    el.innerHTML = "";
+    try {
+      const r = await api("/providers");
+      const card = document.createElement("div"); card.className = "card";
+      card.innerHTML = "<h3>AI 連結中心</h3>";
+      (r.providers || []).forEach(p => {
+        const row = document.createElement("p");
+        row.textContent = `${p.displayName} — ${p.configured ? "已連結" : "未連結"}`;
+        card.appendChild(row);
+      });
+      const note = document.createElement("p"); note.className = "muted";
+      note.textContent = "本期僅介面與 provider 抽象，未接真 API。模型包（去背/消除/超解析）在 sidecar 本機執行。";
+      card.appendChild(note); el.appendChild(card);
+    } catch (e) { setStatus("讀取 providers 失敗：" + e.message); }
+  },
+  async library(el) {
+    el.innerHTML = "";
+    try {
+      const [projects, templates] = await Promise.all([api("/projects"), api("/templates")]);
+      const c1 = document.createElement("div"); c1.className = "card";
+      c1.innerHTML = "<h3>我的專案</h3>" + ((projects.projects || []).map(p =>
+        `<p>${p.title} <span class='muted'>${p.id}</span></p>`).join("") || "<p class='muted'>尚無專案</p>");
+      el.appendChild(c1);
+      const c2 = document.createElement("div"); c2.className = "card";
+      c2.innerHTML = "<h3>內建模板</h3>" + ((templates.templates || []).map(t =>
+        `<p>${(t.templateMeta && t.templateMeta.title) || t.title}</p>`).join("") || "<p class='muted'>無</p>");
+      el.appendChild(c2);
+    } catch (e) { setStatus("讀取專案庫失敗：" + e.message); }
+  },
+};
+
+async function showTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  const el = document.getElementById("content");
+  el.innerHTML = "<p class='muted'>載入中…</p>";
+  await views[name](el);
+}
+
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+(async () => {
+  try {
+    const invoke = window.__TAURI__.core.invoke;
+    for (let i = 0; i < 50 && !sidecar; i++) {
+      sidecar = await invoke("sidecar_info");
+      if (!sidecar) await new Promise(r => setTimeout(r, 200));
+    }
+    if (!sidecar) throw new Error("sidecar 未回應");
+    const health = await api("/health");
+    setStatus(`sidecar 已連接（v${health.version}）`);
+    showTab("editor");
+  } catch (e) {
+    setStatus("無法連接 sidecar：" + e.message + "（開發模式請設定 YINGZAO_SIDECAR 環境變數）");
+  }
+})();
+</script>
+</body>
+</html>
