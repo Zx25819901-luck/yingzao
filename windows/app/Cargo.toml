@@ -1,0 +1,20 @@
+[package]
+name = "yingzao"
+version = "0.2.0"
+edition = "2021"
+description = "映造 YingZao — Windows shell (Tauri 2) hosting the Python sidecar"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rand = "0.8"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
