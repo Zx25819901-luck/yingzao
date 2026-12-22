@@ -11,6 +11,10 @@ targets:
   CoreTypes:
     type: framework
     platform: iOS
+    info:
+      path: Sources/CoreTypes/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/CoreTypes
     settings:
@@ -20,6 +24,10 @@ targets:
   ProjectStore:
     type: framework
     platform: iOS
+    info:
+      path: Sources/ProjectStore/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/ProjectStore
     dependencies:
@@ -31,6 +39,10 @@ targets:
   FilterEngine:
     type: framework
     platform: iOS
+    info:
+      path: Sources/FilterEngine/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/FilterEngine
     dependencies:
@@ -42,6 +54,10 @@ targets:
   VisionEngine:
     type: framework
     platform: iOS
+    info:
+      path: Sources/VisionEngine/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/VisionEngine
     dependencies:
@@ -53,6 +69,10 @@ targets:
   ModelRuntime:
     type: framework
     platform: iOS
+    info:
+      path: Sources/ModelRuntime/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/ModelRuntime
     dependencies:
@@ -64,6 +84,10 @@ targets:
   MediaCore:
     type: framework
     platform: iOS
+    info:
+      path: Sources/MediaCore/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/MediaCore
     dependencies:
@@ -76,6 +100,10 @@ targets:
   AudioIntelligence:
     type: framework
     platform: iOS
+    info:
+      path: Sources/AudioIntelligence/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/AudioIntelligence
     dependencies:
@@ -88,6 +116,10 @@ targets:
   AIFeatures:
     type: framework
     platform: iOS
+    info:
+      path: Sources/AIFeatures/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/AIFeatures
     dependencies:
@@ -102,6 +134,10 @@ targets:
   LabModule:
     type: framework
     platform: iOS
+    info:
+      path: Sources/LabModule/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/LabModule
     dependencies:
@@ -113,6 +149,10 @@ targets:
   EditorModule:
     type: framework
     platform: iOS
+    info:
+      path: Sources/EditorModule/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/EditorModule
     dependencies:
@@ -127,6 +167,10 @@ targets:
   PhotoModule:
     type: framework
     platform: iOS
+    info:
+      path: Sources/PhotoModule/Info.plist
+      properties:
+        CFBundlePackageType: FMWK
     sources:
       - Sources/PhotoModule
     dependencies:
