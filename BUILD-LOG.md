@@ -13,14 +13,16 @@
 
 ## 卡點（Blockers）
 
-### B1. GitHub repo 已建，卡 App 安裝未包含 yingzao（2026-12-22 16:10 更新）
+### B1. 推送已完成 70/71（Contents API 路線）；剩 build.yml 一檔卡連接器權限（2026-12-22 16:22 更新）
 - 2026-12-22 15:56 用戶已安裝 Muse GitHub App；連接器驗證結果：帳號 `Zx25819901-luck` 連通（`get_me` 正常），但 `create_repository` 回 403——GitHub App 安裝權杖不能替個人帳號建立新 repo（平台限制，非安裝失敗）。
 - 2026-12-22 16:00 用戶已手動建立空白公開 repo **`yingzao`**（https://github.com/Zx25819901-luck/yingzao）。讀取驗證通過（repo 存在、可讀）。
 - 2026-12-22 16:02 首次 snapshot push：provider 已把 repo 初始化（Initial commit `ca050e6`，含空白 README.md），但快照本體失敗；16:05 重試，`POST /git/trees` 回 **403 `Resource not accessible by integration`**。
 - 同時間實測對照：`create_or_update_file`／`delete_file`（Contents API，走用戶 OAuth 路徑）寫入成功（探針檔已建後刪除，repo 現有 3 個 commit：Initial＋探針增刪）。**判定：Muse GitHub App 的安裝權杖對 `yingzao` 沒有存取權**——用戶安裝 App 時應是選了「Only select repositories」且清單未包含事後才建立的 `yingzao`；push_files 的 Git Data API 走安裝權杖故被拒。
-- **尚缺一步（需用戶手動，約 1 分鐘）**：GitHub → Settings → Applications → Installed GitHub Apps → Meta Muse AI → Configure → Repository access → 把 **`yingzao`** 加入清單（或改選 All repositories）→ Save。完成後施工端重跑 push-files 即可推送（71 檔／約 382KB 清單已備妥，含新建 `.gitignore`；spikes 大檔案、模型權重、venvs、測試產物皆已排除），推送成功即自動觸發 `.github/workflows/build.yml`。
-- 另一限制：連接器工具清單**沒有 create_release／upload_release_asset**，`models-v1` Release 無法經連接器建立/上傳資產，需主代理以瀏覽器任務處理或用戶手動建 Release。catalog 中「ready 且本機有實檔」的小模型包僅 MODNet onnx（25.9MB，SHA-256 與 catalog 相符：`07c308…`）；LaMa（208MB）與 whisper（484–488MB）非小包，本輪不列入 Release 上傳。
-- 本機目錄 `~/workspace/clipai-ios/` 不是 git repo；推送走連接器 snapshot push（UTF-8 文字檔、≤2000 檔/16MiB）。
+- 2026-12-22 16:12 用戶截圖確認：Meta Muse AI 的 Repository access **本來就選著 All repositories**、Save 鍵為不可按狀態（無變更可存）——用戶端已無可改，排除「安裝未包含 yingzao」的舊判定（前一條的推測作廢）。
+- 2026-12-22 16:13 重試 push_files：仍在 `POST /git/trees` 回 403。**改走 Contents API（`create_or_update_file`）逐檔寫入：71 檔中 70 檔全部成功**（逐檔 commit，main head 至 `6bf7f56`；遠端根目錄已回讀驗證）。判定：連接器權杖可用 Contents API 寫一般檔案，但 **Git Data API（git/trees）一律被拒**，與用戶的 repo 存取設定無關。70 檔的 sync-base 已寫入 `~/workspace/clipai-ios.muse-github-snapshot-sync.json`（commit `6bf7f56`），日後增量推送可據此比對。
+- **唯一未落地：`.github/workflows/build.yml`**——連 Contents API 寫 workflow 檔也回 403 `Resource not accessible by integration`（GitHub 規定寫入 workflow 檔需額外的 Workflows 權限；截圖所見 App 權限僅 metadata 讀取＋code/issues/PR 讀寫，未含 Workflows）。**連接器路線到此為止，用戶端設定無可改**；解法只剩：(a) 主代理派瀏覽器任務在已登入的 GitHub 網頁上新建該檔（內容即本機 `.github/workflows/build.yml`），或 (b) 用戶手動在網頁貼上建檔。build.yml 未落地前 **GitHub Actions 不會觸發**，CI 補驗順延，不得宣稱已跑。
+- 另一限制：連接器工具清單**沒有 create_release／upload_release_asset**，`models-v1` Release 無法經連接器建立/上傳資產，**改記為待瀏覽器任務處理**（本輪未卡主線）。catalog 中「ready 且本機有實檔」的小模型包僅 MODNet onnx（25.9MB，SHA-256 與 catalog 相符：`07c308…`），先留在本地待上傳；LaMa（208MB）與 whisper（484–488MB）非小包，不列入 Release 上傳。
+- 本機目錄 `~/workspace/clipai-ios/` 不是 git repo；後續推送走 Contents API 逐檔寫入（push_files 的 Git Data API 路線已實證不可用）。
 - 在 CI 通道恢復前 iOS Swift 驗證降級方案不變：本機 Swift 6.1 Linux 工具鏈編譯/測試 Foundation-only 模組，SwiftUI/AVFoundation 碼待 CI 補驗（見里程碑 1.1 驗證欄）。
 
 ## 里程碑紀錄
@@ -58,7 +60,7 @@
 - 未驗證原因：本 VM 無 Rust 工具鏈；待用戶 Windows 電腦或 CI 上 `npm run tauri build` 首驗。
 
 ### 本期未竟事項（誠實清單）
-1. iOS 全量編譯驗證 — 卡 B1（GitHub App 未安裝、無 repo），SwiftUI/AVFoundation 碼未經真編譯。
+1. iOS 全量編譯驗證 — 專案碼已全數上 GitHub（B1），只剩 `.github/workflows/build.yml` 未落地（連接器缺 Workflows 權限，待瀏覽器任務或用戶手動建檔），CI 尚未觸發，SwiftUI/AVFoundation 碼未經真編譯。
 2. WhisperCppBridge xcframework vendoring（B2）；LaMa 雙輸入 Core ML 包未打包，iOS InpaintService 現丟 engineUnavailable。
 3. Traditionalizer 以 CFStringTransform 實作，待真機與 OpenCC 對照。
 4. AI 連結中心僅介面＋provider 抽象（依定案本期不接真 API）；換臉/LivePortrait 僅 Lab 閘門（模型未打包、相似度實測屬租機待命範疇，未經用戶放行不租）。
