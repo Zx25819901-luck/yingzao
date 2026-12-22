@@ -74,7 +74,7 @@ public final class VisionLandmarkProvider: LandmarkProvider, @unchecked Sendable
         let points = try observation.recognizedPoints(.all)
         var joints: [String: CGPoint] = [:]
         for (key, point) in points where point.confidence > 0.3 {
-            joints[key.rawValue] = CGPoint(
+            joints[String(describing: key)] = CGPoint(
                 x: point.location.x,
                 y: 1 - point.location.y)
         }
