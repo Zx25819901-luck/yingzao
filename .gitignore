@@ -1,0 +1,30 @@
+# Build artifacts
+.build/
+build/
+DerivedData/
+xcuserdata/
+
+# Python
+__pycache__/
+*.pyc
+venv*/
+.venv/
+
+# Model weights & binary assets (hosted via GitHub Releases / upstream sources)
+*.onnx
+*.bin
+*.mlmodel
+*.mlpackage/
+
+# Test outputs & downloaded model cache
+windows/sidecar/test-output/
+windows/sidecar/models-cache/
+
+# Spike media assets & outputs (models, sample images, rendered videos)
+spikes/assets/
+spikes/**/*.jpg
+spikes/**/*.png
+spikes/**/*.mp4
+
+# Muse snapshot sync metadata
+*.muse-github-snapshot-sync.json
