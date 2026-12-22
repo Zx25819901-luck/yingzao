@@ -1,0 +1,1 @@
+{"description":"映造 YingZao — Windows (Tauri 2 shell + Python sidecar)","devDependencies":{"@tauri-apps/cli":"^2"},"name":"yingzao-windows","private":true,"scripts":{"build":"tauri build","dev":"tauri dev","tauri":"tauri"},"version":"0.2.0"}
