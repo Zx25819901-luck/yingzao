@@ -1,0 +1,224 @@
+{
+  "catalogVersion": 1,
+  "notes": "模型包 catalog（雙平台共用，格式依 ARCHITECTURE.md §4.2 擴充 per-platform artifacts）。delivery=download 者於首次使用功能時下載、SHA-256 校驗後啟用；status=pending-packaging 者尚未打包成可下載 zip，ModelPackageStore 必須拒絕安裝並回 modelMissing。託管定案為 GitHub Releases；Release 未建前 url 先指向原始上游（HF），雜湊為施工時實算值，換託管時只換 url。",
+  "packages": [
+    {
+      "artifacts": [
+        {
+          "format": "onnx",
+          "platform": "windows",
+          "sha256": "07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9",
+          "sizeBytes": 25888640,
+          "status": "ready",
+          "url": "https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx"
+        },
+        {
+          "format": "coreml-mlpackage-zip",
+          "platform": "ios",
+          "sourceRepo": "mlboydaisuke/MODNet-ExecuTorch / john-rocky executorch-samples (Core ML 轉換存在，待打包)",
+          "status": "pending-packaging"
+        }
+      ],
+      "delivery": "download",
+      "license": "Apache-2.0",
+      "packageID": "modnet",
+      "requiredByFeatures": [
+        "matting"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "format": "coreml-mlpackage-zip",
+          "platform": "ios",
+          "sourceRepo": "xuebinqin/U-2-Net (u2netp 4.7MB，待轉換打包)",
+          "status": "pending-packaging"
+        },
+        {
+          "format": "onnx",
+          "platform": "windows",
+          "sourceRepo": "xuebinqin/U-2-Net (u2netp.onnx，待打包)",
+          "status": "pending-packaging"
+        }
+      ],
+      "delivery": "builtin",
+      "license": "Apache-2.0",
+      "packageID": "u2netp",
+      "requiredByFeatures": [
+        "matting-object"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "format": "onnx",
+          "platform": "windows",
+          "sha256": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6",
+          "sizeBytes": 208044816,
+          "status": "ready",
+          "url": "https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx"
+        },
+        {
+          "format": "coreml-mlpackage-zip",
+          "platform": "ios",
+          "sourceRepo": "mlboydaisuke/LaMa-CoreML (187MB) / Dadm-n/lama-dilated-coreml (6-bit 量化 39.9MB，優先評估)",
+          "status": "pending-packaging"
+        }
+      ],
+      "delivery": "download",
+      "license": "Apache-2.0",
+      "packageID": "lama",
+      "requiredByFeatures": [
+        "inpaint",
+        "watermark-removal"
+      ],
+      "runtimeNotes": "輸入數值範圍必須正規化為 [0,1]（SPIKE-REPORT 硬註記）；固定 512x512 輸入，大圖走 tiling。",
+      "version": "1.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "format": "coreml-mlpackage-zip",
+          "minIOS": "18.0",
+          "platform": "ios",
+          "sourceRepo": "BitesBytesLab/RealESRGAN-General-x4v3-CoreML (2.5MB，全 ANE)",
+          "status": "pending-packaging"
+        },
+        {
+          "format": "onnx",
+          "platform": "windows",
+          "sourceRepo": "xinntao/Real-ESRGAN (general-x4v3，待 ONNX 打包)",
+          "status": "pending-packaging"
+        }
+      ],
+      "delivery": "builtin",
+      "license": "BSD-3-Clause",
+      "packageID": "realesrgan-x4v3",
+      "requiredByFeatures": [
+        "upscale-fast"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "format": "coreml-mlpackage-zip",
+          "minIOS": "17.0",
+          "platform": "ios",
+          "sourceRepo": "mlboydaisuke/Real-ESRGAN-x4-CoreML (59MB) / BitesBytesLab FP16 (34MB)",
+          "status": "pending-packaging"
+        },
+        {
+          "format": "onnx",
+          "platform": "windows",
+          "sourceRepo": "xinntao/Real-ESRGAN (realesrgan-x4plus，待 ONNX 打包)",
+          "status": "pending-packaging"
+        }
+      ],
+      "delivery": "download",
+      "license": "BSD-3-Clause",
+      "packageID": "realesrgan-x4plus",
+      "requiredByFeatures": [
+        "upscale-quality"
+      ],
+      "runtimeNotes": "computeUnits 照轉換者驗證設定，勿亂改（FP16 溢位坑）。",
+      "version": "1.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "files": [
+            {
+              "path": "model.bin",
+              "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+              "sizeBytes": 483546902,
+              "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/model.bin"
+            },
+            {
+              "path": "config.json",
+              "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+              "sizeBytes": 2370,
+              "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/config.json"
+            },
+            {
+              "path": "tokenizer.json",
+              "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+              "sizeBytes": 2203239,
+              "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/tokenizer.json"
+            },
+            {
+              "path": "vocabulary.txt",
+              "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+              "sizeBytes": 459861,
+              "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/vocabulary.txt"
+            }
+          ],
+          "format": "ct2-dir",
+          "platform": "windows",
+          "status": "ready"
+        },
+        {
+          "format": "ggml",
+          "platform": "ios",
+          "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+          "sizeBytes": 487601967,
+          "status": "ready",
+          "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"
+        }
+      ],
+      "delivery": "download",
+      "license": "MIT",
+      "packageID": "whisper-small",
+      "requiredByFeatures": [
+        "subtitles"
+      ],
+      "runtimeNotes": "字幕輸出預設為簡體中文，管線必須經 OpenCC s2tw 轉繁體（SPIKE-REPORT 硬註記）。",
+      "version": "1.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "format": "ggml",
+          "platform": "ios",
+          "sourceRepo": "ggerganov/whisper.cpp ggml-medium.bin (~1.5GB)",
+          "status": "pending-packaging"
+        },
+        {
+          "format": "ct2-dir",
+          "platform": "windows",
+          "sourceRepo": "Systran/faster-whisper-medium",
+          "status": "pending-packaging"
+        }
+      ],
+      "delivery": "download",
+      "license": "MIT",
+      "packageID": "whisper-medium",
+      "requiredByFeatures": [
+        "subtitles-hq"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "artifacts": [
+        {
+          "format": "onnx",
+          "platform": "any",
+          "sourceRepo": "deepinsight/insightface inswapper_128.onnx (~554MB)",
+          "status": "pending-packaging"
+        }
+      ],
+      "delivery": "download",
+      "labOnly": true,
+      "license": "NON-COMMERCIAL (InsightFace personal testing only)",
+      "packageID": "inswapper-128",
+      "requiredByFeatures": [
+        "face-swap"
+      ],
+      "runtimeNotes": "授權紅線：不上架、不散布含權重 IPA、不商用（ARCHITECTURE §8.1）。實驗區預設關閉。",
+      "version": "1.0.0"
+    }
+  ],
+  "updatedAt": "2026-12-22T15:35:00+08:00"
+}
