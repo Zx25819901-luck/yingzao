@@ -3,7 +3,7 @@ import PhotosUI
 import UniformTypeIdentifiers
 import CoreTypes
 import ProjectStore
-import CoreMedia
+import MediaCore
 import AudioIntelligence
 
 /// 剪輯分頁：專案選擇、匯入片段、去靜音、字幕、模板、匯出。

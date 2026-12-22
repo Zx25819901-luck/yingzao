@@ -39,16 +39,16 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.clipai.filterengine
 
-  VisionKit:
+  VisionEngine:
     type: framework
     platform: iOS
     sources:
-      - Sources/VisionKit
+      - Sources/VisionEngine
     dependencies:
       - target: CoreTypes
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.clipai.visionkit
+        PRODUCT_BUNDLE_IDENTIFIER: com.clipai.visionengine
 
   ModelRuntime:
     type: framework
@@ -61,17 +61,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.clipai.modelruntime
 
-  CoreMedia:
+  MediaCore:
     type: framework
     platform: iOS
     sources:
-      - Sources/CoreMedia
+      - Sources/MediaCore
     dependencies:
       - target: CoreTypes
       - target: FilterEngine
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.clipai.coremedia
+        PRODUCT_BUNDLE_IDENTIFIER: com.clipai.mediacore
 
   AudioIntelligence:
     type: framework
@@ -80,7 +80,7 @@ targets:
       - Sources/AudioIntelligence
     dependencies:
       - target: CoreTypes
-      - target: CoreMedia
+      - target: MediaCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.clipai.audiointelligence
@@ -93,7 +93,7 @@ targets:
     dependencies:
       - target: CoreTypes
       - target: ModelRuntime
-      - target: VisionKit
+      - target: VisionEngine
       - target: FilterEngine
     settings:
       base:
@@ -118,7 +118,7 @@ targets:
     dependencies:
       - target: CoreTypes
       - target: ProjectStore
-      - target: CoreMedia
+      - target: MediaCore
       - target: AudioIntelligence
     settings:
       base:
@@ -133,7 +133,7 @@ targets:
       - target: CoreTypes
       - target: ProjectStore
       - target: FilterEngine
-      - target: VisionKit
+      - target: VisionEngine
       - target: AIFeatures
     settings:
       base:
@@ -150,9 +150,9 @@ targets:
     dependencies:
       - target: CoreTypes
       - target: ProjectStore
-      - target: CoreMedia
+      - target: MediaCore
       - target: AudioIntelligence
-      - target: VisionKit
+      - target: VisionEngine
       - target: FilterEngine
       - target: ModelRuntime
       - target: AIFeatures

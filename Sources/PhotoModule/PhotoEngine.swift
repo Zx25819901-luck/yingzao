@@ -3,7 +3,7 @@ import CoreImage
 import CoreTypes
 import ProjectStore
 import FilterEngine
-import VisionKit
+import VisionEngine
 import AIFeatures
 
 /// PhotoModule 核心邏輯（非 UI）：修圖參數鏈、美顏形變、消除/去背/超解析，

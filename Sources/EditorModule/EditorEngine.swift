@@ -2,7 +2,7 @@ import Foundation
 import AVFoundation
 import CoreTypes
 import ProjectStore
-import CoreMedia
+import MediaCore
 import AudioIntelligence
 
 /// EditorModule 核心邏輯（非 UI）：匯入、剪輯參數操作、去靜音、自動剪輯、

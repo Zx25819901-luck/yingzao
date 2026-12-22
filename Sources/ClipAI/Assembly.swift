@@ -1,9 +1,9 @@
 import Foundation
 import CoreTypes
 import ProjectStore
-import CoreMedia
+import MediaCore
 import AudioIntelligence
-import VisionKit
+import VisionEngine
 import FilterEngine
 import ModelRuntime
 import AIFeatures

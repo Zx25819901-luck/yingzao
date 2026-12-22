@@ -2,7 +2,7 @@ import Foundation
 import CoreImage
 import CoreTypes
 import ModelRuntime
-import VisionKit
+import VisionEngine
 import FilterEngine
 
 /// AI 工具業務邏輯（ARCHITECTURE.md §2.7）：去背合成、消除、超解析。

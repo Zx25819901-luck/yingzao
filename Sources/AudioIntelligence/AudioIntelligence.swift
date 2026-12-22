@@ -1,7 +1,8 @@
 import Foundation
 import AVFoundation
-import CoreTypes
 import CoreMedia
+import CoreTypes
+import MediaCore
 
 /// 分析引擎公開介面（ARCHITECTURE.md §2.3）。
 public protocol AudioAnalyzer: Sendable {
@@ -113,7 +114,7 @@ public final class AVAudioAnalyzer: AudioAnalyzer, @unchecked Sendable {
                     audioScore = min(1, max(0, (peakDB + 45) / 45))
                 }
             }
-            // 人臉率訊號需 VisionKit 逐幀偵測（成本高），v1 權重計入但以場景+音量正規化；
+            // 人臉率訊號需 VisionEngine 逐幀偵測（成本高），v1 權重計入但以場景+音量正規化；
             // signals 欄位如實記錄實際貢獻（不假裝）。
             let wSum = weights.scene + weights.audio
             let score = wSum > 0
