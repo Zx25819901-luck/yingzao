@@ -20,8 +20,12 @@ public final class EngineAssembly: ObservableObject {
     public let inference: CoreMLInferenceEngine
     public let editor: EditorEngine
     public let photo: PhotoEngine
-    @Published public var labFlags = LabFlags()
+    @Published public var labFlags = LabFlags() {
+        didSet { labFlagsBox.set(labFlags) }
+    }
     @Published public var providerRegistry = ProviderRegistry()
+    /// Lab 服務的 @Sendable closure 讀旗標用（UI 改 labFlags 時同步進盒子）。
+    private let labFlagsBox = LabFlagsBox()
 
     public init() {
         let store = FileProjectStore.defaultStore()
@@ -52,8 +56,28 @@ public final class EngineAssembly: ObservableObject {
 
     public func faceSwapService() -> GatedFaceSwapService {
         let packageStore = self.packageStore
+        let labFlagsBox = self.labFlagsBox
         return GatedFaceSwapService(
-            flags: { [weak self] in self?.labFlags ?? LabFlags() },
+            flags: { labFlagsBox.flags },
             isPackageInstalled: { packageStore.isInstalled($0) })
+    }
+}
+
+/// Lab 開關的跨執行緒讀取盒：UI 在 MainActor 上改 @Published labFlags，
+/// Lab 服務的 @Sendable closure 透過這個加鎖的盒子讀到最新值。
+private final class LabFlagsBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored = LabFlags()
+
+    var flags: LabFlags {
+        lock.lock()
+        defer { lock.unlock() }
+        return stored
+    }
+
+    func set(_ newValue: LabFlags) {
+        lock.lock()
+        defer { lock.unlock() }
+        stored = newValue
     }
 }
